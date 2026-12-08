@@ -1,5 +1,7 @@
 package com.example.advenchant;
 
+import java.util.List;
+
 /** Tous les réglages du mod au même endroit : modifie ici, puis recompile. */
 public final class EnchantSettings {
     private EnchantSettings() {}
@@ -9,6 +11,18 @@ public final class EnchantSettings {
 
     /** Niveau maximum (255 = limite technique de Minecraft). Baisse-le si le jeu devient ingérable. */
     public static final int MAX_LEVEL = 255;
+
+    /** Enchantements jamais donnés aux objets crafté (nom sans "minecraft:"). Ajoute-en d'autres si tu veux. */
+    public static final List<String> EXCLUDED_ENCHANTMENTS = List.of("silk_touch");
+
+    /**
+     * Nombre maximum d'enchantements sur un objet crafté.
+     * 100 = tous les enchantements compatibles. Mets 3 ou 5 si tu veux limiter.
+     */
+    public static final int MAX_ENCHANTS_PER_ITEM = 100;
+
+    /** Nombre d'enchantements sur les objets qui n'en acceptent normalement aucun (bâtons, planches...). */
+    public static final int ENCHANTS_ON_UNENCHANTABLE_ITEMS = 5;
 
     /**
      * false = un même type d'objet reçoit toujours le même enchantement (les piles restent empilables).

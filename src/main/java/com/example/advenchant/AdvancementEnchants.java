@@ -1,6 +1,7 @@
 package com.example.advenchant;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -146,29 +147,43 @@ public final class AdvancementEnchants {
                 id -> countAdvancements(server, serverPlayer));
         int level = (int) Math.min(EnchantSettings.MAX_LEVEL, multiplierFor(advancements));
 
-        Holder<Enchantment> chosen = pickEnchantment(serverPlayer, stack);
-        if (chosen == null) {
+        List<Holder.Reference<Enchantment>> chosen = pickEnchantments(serverPlayer, stack);
+        if (chosen.isEmpty()) {
             return;
         }
 
         EnchantmentHelper.updateEnchantments(stack, enchants -> {
-            // Si l'objet a déjà un enchantement, on n'y touche pas (évite de l'appliquer deux fois).
+            // Si l'objet a déjà des enchantements, on n'y touche pas (évite de l'appliquer deux fois).
             if (enchants.keySet().isEmpty()) {
-                enchants.set(chosen, level);
+                for (Holder.Reference<Enchantment> enchantment : chosen) {
+                    enchants.set(enchantment, level);
+                }
             }
         });
     }
 
+    /** true si l'enchantement est dans la liste d'exclusion (ex. silk_touch). */
+    private static boolean isExcluded(Holder.Reference<Enchantment> enchantment) {
+        String key = enchantment.unwrapKey().map(Object::toString).orElse("");
+        for (String name : EnchantSettings.EXCLUDED_ENCHANTMENTS) {
+            if (key.contains(name)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /**
-     * Choisit l'enchantement : d'abord parmi ceux compatibles avec l'objet ;
-     * s'il n'y en a aucun (bâtons, planches...), parmi tous (l'objet brillera quand même).
+     * Choisit les enchantements : tous ceux compatibles avec l'objet (jusqu'à MAX_ENCHANTS_PER_ITEM) ;
+     * s'il n'y en a aucun (bâtons, planches...), quelques-uns parmi tous (l'objet brillera quand même).
      * Les malédictions sont exclues.
      */
-    private static Holder<Enchantment> pickEnchantment(ServerPlayer player, ItemStack stack) {
+    private static List<Holder.Reference<Enchantment>> pickEnchantments(ServerPlayer player, ItemStack stack) {
         var lookup = player.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
 
         List<Holder.Reference<Enchantment>> all = lookup.listElements()
                 .filter(e -> !e.is(EnchantmentTags.CURSE))
+                .filter(e -> !isExcluded(e))
                 .sorted(Comparator.comparing((Holder.Reference<Enchantment> e) ->
                         e.unwrapKey().map(Object::toString).orElse("")))
                 .toList();
@@ -177,18 +192,24 @@ public final class AdvancementEnchants {
                 .filter(e -> e.value().isSupportedItem(stack))
                 .toList();
 
-        List<Holder.Reference<Enchantment>> pool = compatible.isEmpty() ? all : compatible;
+        boolean unenchantable = compatible.isEmpty();
+        List<Holder.Reference<Enchantment>> pool = unenchantable ? all : compatible;
         if (pool.isEmpty()) {
-            return null;
+            return List.of();
         }
 
-        int index;
+        int count = Math.min(pool.size(), unenchantable
+                ? EnchantSettings.ENCHANTS_ON_UNENCHANTABLE_ITEMS
+                : EnchantSettings.MAX_ENCHANTS_PER_ITEM);
+
+        List<Holder.Reference<Enchantment>> mixed = new ArrayList<>(pool);
         if (EnchantSettings.RANDOM_ENCHANT_PER_CRAFT) {
-            index = player.getRandom().nextInt(pool.size());
+            Collections.shuffle(mixed);
         } else {
+            // Même objet = même sélection, pour que les piles restent empilables.
             String itemName = String.valueOf(BuiltInRegistries.ITEM.getKey(stack.getItem()));
-            index = Math.floorMod(itemName.hashCode(), pool.size());
+            Collections.rotate(mixed, -Math.floorMod(itemName.hashCode(), mixed.size()));
         }
-        return pool.get(index);
+        return new ArrayList<>(mixed.subList(0, count));
     }
 }
