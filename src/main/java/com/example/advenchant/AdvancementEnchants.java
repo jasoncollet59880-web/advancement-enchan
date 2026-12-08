@@ -42,8 +42,8 @@ public final class AdvancementEnchants {
 
         // Affichage permanent du multiplicateur actuel (au-dessus de la barre d'objets).
         if (EnchantSettings.SHOW_MULTIPLIER_ACTION_BAR) {
-            player.displayClientMessage(Component.literal(
-                    "Multiplicateur : " + describeMultiplier(now) + "  (" + now + " succès)"), true);
+            player.sendOverlayMessage(Component.literal(
+                    "Multiplicateur : " + describeMultiplier(now) + "  (" + now + " succès)"));
         }
 
         // Première fois qu'on voit ce joueur : on mémorise sa base, sans rien multiplier.
