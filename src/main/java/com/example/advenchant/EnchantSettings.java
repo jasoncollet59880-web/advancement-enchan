@@ -19,6 +19,9 @@ public final class EnchantSettings {
     /** Multiplier aussi le contenu du coffre de l'Ender. */
     public static final boolean INCLUDE_ENDER_CHEST = true;
 
+    /** Affiche en permanence le multiplicateur actuel au-dessus de la barre d'objets. */
+    public static final boolean SHOW_MULTIPLIER_ACTION_BAR = true;
+
     /** Fréquence de vérification des succès (20 ticks = 1 seconde). */
     public static final int CHECK_INTERVAL_TICKS = 20;
 }

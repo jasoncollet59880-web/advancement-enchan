@@ -40,6 +40,12 @@ public final class AdvancementEnchants {
         int now = countAdvancements(server, player);
         Integer before = KNOWN_COUNT.put(player.getUUID(), now);
 
+        // Affichage permanent du multiplicateur actuel (au-dessus de la barre d'objets).
+        if (EnchantSettings.SHOW_MULTIPLIER_ACTION_BAR) {
+            player.displayClientMessage(Component.literal(
+                    "Multiplicateur : " + describeMultiplier(now) + "  (" + now + " succès)"), true);
+        }
+
         // Première fois qu'on voit ce joueur : on mémorise sa base, sans rien multiplier.
         if (before == null || now <= before) {
             return;
@@ -47,10 +53,18 @@ public final class AdvancementEnchants {
 
         long factor = multiplierFor(now - before);
         int touched = multiplyAll(player, factor);
-        if (touched > 0) {
-            player.sendSystemMessage(Component.literal(
-                    "Succès accompli ! Enchantements multipliés par " + factor + " sur " + touched + " objet(s)."));
+        player.sendSystemMessage(Component.literal(
+                "Succès accompli ! Multiplicateur total : " + describeMultiplier(now)
+                        + " (" + touched + " objet(s) enchanté(s) multiplié(s))."));
+    }
+
+    /** Texte du multiplicateur total pour un nombre de succès donné, ex. "x8" ou "x255 (max)". */
+    static String describeMultiplier(int advancements) {
+        long total = multiplierFor(advancements);
+        if (total >= EnchantSettings.MAX_LEVEL) {
+            return "x" + EnchantSettings.MAX_LEVEL + " (max)";
         }
+        return "x" + total;
     }
 
     /** Nombre de succès "visibles" (ceux qui ont une icône, donc pas les recettes) déjà accomplis. */
