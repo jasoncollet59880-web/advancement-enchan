@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "package": "com.example.advenchant.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "ItemMixin"
+  ]
+}

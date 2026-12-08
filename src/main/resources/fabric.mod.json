@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "advancement_enchants",
+  "version": "1.0.0",
+  "name": "Advancement Enchants",
+  "description": "Chaque succès multiplie les niveaux d'enchantement de tous tes objets, et chaque objet crafté reçoit un enchantement.",
+  "authors": ["Toi"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.example.advenchant.AdvancementEnchantsMod"]
+  },
+  "mixins": ["advancement_enchants.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
